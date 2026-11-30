@@ -14,10 +14,12 @@ use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
 use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
 use Doctrine\Migrations\DependencyFactory;
 use Ibexa\Bundle\DoctrineMigrations\IbexaDoctrineMigrationsBundle;
+use Ibexa\Bundle\DoctrineSchema\DoctrineSchemaBundle;
 use Ibexa\Bundle\Test\Core\IbexaTestCoreBundle;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaOnlyDependencyFactory;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaOnlyMigrationsRepository;
+use Ibexa\Contracts\DoctrineSchema\Builder\SchemaBuilderInterface;
 use Ibexa\Tests\Integration\DoctrineMigrations\Fixtures\IntegrationTestMigration;
 use Ibexa\Tests\Integration\DoctrineMigrations\Fixtures\NothingToDoMigration;
 use Psr\Log\NullLogger;
@@ -35,6 +37,7 @@ final class TestKernel extends Kernel
         return [
             new FrameworkBundle(),
             new IbexaTestCoreBundle(),
+            new DoctrineSchemaBundle(),
             new IbexaDoctrineMigrationsBundle(),
         ];
     }
@@ -59,6 +62,7 @@ final class TestKernel extends Kernel
                 ->setFactory([DriverManager::class, 'getConnection'])
                 ->setArguments([['driver' => 'pdo_sqlite', 'memory' => true]]);
             $container->setDefinition('ibexa.persistence.connection', $persistenceConnectionDef);
+            $container->setAlias(Connection::class, 'ibexa.persistence.connection');
 
             // Real DependencyFactory (not the doctrine-migrations-bundle's own, which isn't a
             // dependency of this package) so IbexaOnlyDependencyFactory::createFrom() has a real
@@ -88,6 +92,8 @@ final class TestKernel extends Kernel
             $container->setAlias('test.' . IbexaOnlyDependencyFactory::SERVICE_ID, IbexaOnlyDependencyFactory::SERVICE_ID)
                 ->setPublic(true);
             $container->setAlias('test.ibexa.persistence.connection', 'ibexa.persistence.connection')
+                ->setPublic(true);
+            $container->setAlias('test.' . SchemaBuilderInterface::class, SchemaBuilderInterface::class)
                 ->setPublic(true);
         });
     }
