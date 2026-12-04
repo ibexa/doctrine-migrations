@@ -29,8 +29,8 @@ final class TestKernel extends Kernel
 
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
-        $loader->load(__DIR__ . '/Resources/config/framework.php');
-        $loader->load(__DIR__ . '/Resources/config/services.php');
+        $loader->load(__DIR__ . '/Resources/config/framework.yaml');
+        $loader->load(__DIR__ . '/Resources/config/services.yaml');
     }
 
     public function getCacheDir(): string
