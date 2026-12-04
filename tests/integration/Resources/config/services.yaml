@@ -1,0 +1,52 @@
+services:
+    doctrine.migrations.connection:
+        class: Doctrine\DBAL\Connection
+        factory: [Doctrine\DBAL\DriverManager, getConnection]
+        arguments:
+            - { driver: pdo_sqlite, memory: true }
+
+    ibexa.persistence.connection:
+        class: Doctrine\DBAL\Connection
+        factory: [Doctrine\DBAL\DriverManager, getConnection]
+        arguments:
+            - { driver: pdo_sqlite, memory: true }
+
+    Doctrine\DBAL\Connection: '@ibexa.persistence.connection'
+
+    doctrine.migrations.dependency_factory:
+        class: Doctrine\Migrations\DependencyFactory
+        factory: [Doctrine\Migrations\DependencyFactory, fromConnection]
+        arguments:
+            - !service
+                class: Doctrine\Migrations\Configuration\Migration\ConfigurationArray
+                arguments: [[]]
+            - !service
+                class: Doctrine\Migrations\Configuration\Connection\ExistingConnection
+                arguments: ['@doctrine.migrations.connection']
+
+    doctrine.migrations.logger:
+        class: Psr\Log\NullLogger
+
+    Ibexa\Tests\Integration\DoctrineMigrations\Fixtures\IntegrationTestMigration:
+        autowire: true
+        tags: [!php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG]
+
+    Ibexa\Tests\Integration\DoctrineMigrations\Fixtures\NothingToDoMigration:
+        autowire: true
+        tags: [!php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG]
+
+    test.ibexa.doctrine_migrations.service_migration_repository.ibexa_migrations_only_repository:
+        alias: ibexa.doctrine_migrations.service_migration_repository.ibexa_migrations_only_repository
+        public: true
+
+    test.ibexa.doctrine_migrations.dependency_factory.ibexa_migrations_only:
+        alias: ibexa.doctrine_migrations.dependency_factory.ibexa_migrations_only
+        public: true
+
+    test.ibexa.persistence.connection:
+        alias: ibexa.persistence.connection
+        public: true
+
+    test.Ibexa\Contracts\DoctrineSchema\Builder\SchemaBuilderInterface:
+        alias: Ibexa\Contracts\DoctrineSchema\Builder\SchemaBuilderInterface
+        public: true
